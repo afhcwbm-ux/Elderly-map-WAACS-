@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ELDERLY MAP - WAACS เทศบาลเมืองวิเชียรบุรี</title>
+
+  <!-- Google Fonts: Prompt -->
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Leaflet CSS for Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #2b1055 0%, #17072b 100%);
+      --card-bg: #ffffff;
+      --navy-primary: #1e1b4b;
+      --navy-header: #0f172a;
+      --pink-accent: #ec4899;
+      --blue-accent: #3b82f6;
+      --orange-accent: #f97316;
+      --red-accent: #ef4444;
+      --text-gray: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background: #190a38;
+     background-image: var(--bg-gradient);
+      color: #333;
+      min-height: 100vh;
+      padding: 15px;
+      overflow-x: hidden;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+ 
+     /* Layout Main Grid */
+    .dashboard-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* Header Section */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      color: #fff;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .header-logo {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      border-radius: 50%;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-title .brand-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-title .brand-row strong {
+      font-size: 20px;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .header-title .brand-row span {
+      font-size: 15px;
+      color: #e2e8f0;
+    }
+
+    .header-title .sub-title {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+   .header-center {
+      text-align: center;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .header-center h1 {
+      font-size: 26px;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .header-center span {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+   .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-refresh {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+      white-space: nowrap;
+    }
+
+    .btn-refresh:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    .btn-refresh:active {
+      transform: scale(0.95);
+    }
+
+    .btn-refresh i.spin {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .header-last-update {
+      background: #ffffff;
+      color: #1e1b4b;
+      padding: 6px 16px;
+      border-radius: 8px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;min-width: 170px;
+    }
+
+    /* Dashboard Body Grid */
+    .grid-container {
+      display: grid;
+      grid-template-columns: 280px 1fr 280px;
+      gap: 15px;
+      width: 100%;
+      min-width: 0;
+    }
+
+      /* Column Base */
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      min-width: 0;
+      width: 100%;
+    }
+
+     /* Card Box Design */
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      min-width: 0;
+      width: 100%;
+    }
+
+    .card-title {
+    font-size: 14px;
+      font-weight: 700;
+      color: var(--navy-primary);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+   /* Column 1: Left Cards */
+    .gender-stat {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .gender-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gender-box i {
+      font-size: 28px;
+    }
+
+    .male { color: var(--blue-accent); }
+    .female { color: var(--pink-accent); }
+
+    .chart-container {
+      position: relative;
+      height: 180px;
+      width: 100%;
+    }
+
+    /* Column 2: Center (Map + Table) */
+    .map-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 8px 15px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Google Map Embed Container (ขยายความสูงพอดีกับพื้นที่ฝั่งขวา) */
+    .map-embed-container {
+      width: 100%;
+      height: 350px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .map-embed-container iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+     /* Table Styling */
+    .table-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 5px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+     table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: center;
+    }
+
+     th {
+      background: #1e1b4b;
+      color: white;
+      padding: 10px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+     /* Small in-card tables (e.g. "5 อันดับชุมชนที่ต้องเฝ้าระวัง") that are NOT
+       wrapped in .table-container: force them to respect the card's width
+       instead of letting long, space-less Thai words push columns wider.
+       Sized down (smaller font, tighter padding, compact header) so the
+       whole table fits neatly inside the card's white box without
+       overflowing or feeling oversized relative to the other side cards. */
+    .mini-table {
+      table-layout: fixed;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      border-collapse: collapse;
+      font-size: 10px;
+    }
+
+    .mini-table th,
+    .mini-table td {
+      white-space: normal;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      padding: 4px 3px;
+      line-height: 1.25;
+      color: #1e293b;
+    }
+
+    .mini-table thead th {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 5px 3px;
+      color: #ffffff;
+    }
+ 
+    .mini-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+ 
+    .mini-table tbody td {
+      font-size: 10px;
+    }
+ 
+     .mini-table th:first-child,
+    .mini-table td:first-child {
+      width: 50%;
+      text-align: left;
+    }
+ 
+    .mini-table th:not(:first-child),
+    .mini-table td:not(:first-child) {
+      width: 25%;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .badge-bronze {
+      background: #ea580c;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .badge-status {
+      background: #ef4444;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    /* Column 3: Right Side Cards */
+    .metric-card {
+      text-align: center;
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--navy-primary);
+    }
+
+    .sub-metrics {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .alert-card {
+      border-left: 4px solid var(--red-accent);
+    }
+
+    .alert-header {
+      color: var(--red-accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ============ RESPONSIVE BREAKPOINTS ============ */
+ 
+    /* Tablet / small laptop: 3 columns -> 2 columns (map/table wide, side cards wrap below) */
+    @media (max-width: 1100px) {
+      .grid-container {
+        grid-template-columns: 1fr 1fr;
+      }
+      .grid-container > .col:nth-child(2) {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+    }
+ 
+    /* Tablet portrait / large phones: single column, everything stacks */
+    @media (max-width: 820px) {
+      body {
+        padding: 10px;
+      }
+ 
+      .grid-container {
+        grid-template-columns: 1fr;
+      }
+      .grid-container > .col:nth-child(2) {
+        order: 0;
+      }
+ 
+      .header {
+        flex-direction: column;
+        text-align: center;
+        padding: 12px;
+      }
+ 
+      .header-left {
+        justify-content: center;
+        text-align: left;
+      }
+ 
+      .header-center h1 {
+        font-size: 22px;
+      }
+ 
+      .header-right {
+        justify-content: center;
+        width: 100%;
+      }
+ 
+      .header-last-update {
+        text-align: center;
+      }
+ 
+      .map-embed-container {
+        height: 280px;
+      }
+ 
+      .chart-container {
+        height: 200px;
+      }
+    }
+ 
+    /* Phones */
+    @media (max-width: 480px) {
+      body {
+        padding: 8px;
+      }
+ 
+      .dashboard-container {
+        gap: 10px;
+      }
+ 
+      .header-logo {
+        width: 64px;
+        height: 64px;
+      }
+ 
+      .header-title .brand-row strong {
+        font-size: 16px;
+      }
+ 
+      .header-title .brand-row span {
+        font-size: 12px;
+      }
+ 
+      .header-center h1 {
+        font-size: 19px;
+        letter-spacing: 1px;
+      }
+ 
+      .header-center span {
+        font-size: 11px;
+      }
+ 
+      .btn-refresh {
+        font-size: 12px;
+        padding: 7px 10px;
+      }
+ 
+      .header-last-update {
+        min-width: 0;
+        width: 100%;
+        font-size: 11px;
+      }
+ 
+      .card {
+        padding: 12px;
+        border-radius: 12px;
+      }
+ 
+      .card-title {
+        font-size: 13px;
+      }
+ 
+      .metric-value {
+        font-size: 22px;
+      }
+ 
+      .map-embed-container {
+        height: 220px;
+        border-radius: 10px;
+      }
+ 
+      .chart-container {
+        height: 180px;
+      }
+ 
+      .gender-box i {
+        font-size: 22px;
+      }
+ 
+      .table-container table {
+        min-width: 560px;
+        font-size: 11px;
+      }
+ 
+      th, td {
+        padding: 6px;
+      }
+ 
+      #search-input {
+        font-size: 16px !important; /* prevents iOS zoom-on-focus */
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-container">
+
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <img src="https://i.postimg.cc/W44DzB3Y/tra-thesbalnobg-png.png" alt="ตราเทศบาลเมืองวิเชียรบุรี" class="header-logo">
+        <div class="header-title">
+          <div class="brand-row">
+            <strong>WAACS</strong>
+            <span>wichainburi Active Ageing Care System</span>
+          </div>
+          <div class="sub-title">ระบบดูแลผู้สูงอายุแบบบูรณาการ เทศบาลเมืองวิเชียรบุรี</div>
+        </div>
+      </div>
+      <div class="header-center">
+        <h1>ELDERLY MAP</h1>
+        <span>แผนที่ผู้สูงอายุ เทศบาลเมืองวิเชียรบุรี</span>
+      </div>
+      <div class="header-right">
+
+        <!-- ปุ่มรีเฟรช -->
+        <button id="refresh-btn" class="btn-refresh">
+          <i class="fa-solid fa-rotate-right"></i> รีเฟรช
+        </button>
+
+        <div class="header-last-update">
+          <div style="font-size: 11px; opacity: 0.8;">📅 ข้อมูลล่าสุด</div>
+          <div id="realtime-clock" style="font-weight: 700; color: #1e1b4b;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="grid-container">
+
+      <!-- LEFT COLUMN -->
+      <div class="col">
+        <!-- Card 1 -->
+        <div class="card">
+          <div class="card-title">ภาพรวมผู้สูงอายุ<span>3,218 คน</span></div>
+          <div class="gender-stat">
+            <div class="gender-box male">
+              <i class="fa-solid fa-mars"></i>
+              <div>
+                <strong style="display:block; font-size:14px;">ชาย</strong>
+                <span style="font-size:12px;">1,266 คน (39.30%)</span>
+              </div>
+            </div>
+            <div class="gender-box female">
+              <i class="fa-solid fa-venus"></i>
+              <div>
+                <strong style="display:block; font-size:14px;">หญิง</strong>
+                <span style="font-size:12px;">1,952 คน (60.70%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card">
+          <div class="card-title">จำแนกระดับ AAS</div>
+          <div class="chart-container">
+            <canvas id="aasDonutChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card">
+          <div class="card-title">การกระจายตามช่วงอายุ</div>
+          <div class="chart-container">
+            <canvas id="ageBarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="card">
+           <div class="card-title">สถิติแนวโน้ม (ล่วงหน้า 6 เดือน)</div>
+           <div class="chart-container">
+             <canvas id="trendLineChart"></canvas>
+           </div>
+          </div>
+        </div>
+
+      <!-- CENTER COLUMN (SINGLE MAP + TABLE) -->
+      <div class="col">
+        <div class="card" style="padding: 10px;">
+
+          <!-- Single Map Box Top Bar -->
+          <div class="map-header-bar">
+            <span style="font-weight: 600; color: #1e1b4b;">แผนที่ผู้สูงอายุ เทศบาลเมืองวิเชียรบุรี (Smart Elderly Map)</span>
+          </div>
+
+         <!-- GOOGLE MAP EMBED -->
+          <div class="map-embed-container">
+            <iframe src="https://www.google.com/maps/d/embed?mid=1U0mGSWKyAUptxjnQLdu3vqB5b3hoiFc&ehbc=2E312F" allowfullscreen></iframe>
+          </div>
+        </div>
+
+        <!-- TABLE SECTION -->
+        <div class="card" style="padding: 0; overflow: hidden;">
+
+        <!-- ช่องค้นหาข้อมูล -->
+    <div style="padding: 10px 15px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px;">
+        <i class="fa-solid fa-magnifying-glass" style="color: #64748b;"></i>
+        <input 
+          type="text" 
+          id="search-input" 
+          placeholder="พิมพ์ชื่อ, สกุล หรือชุมชน เพื่อค้นหาข้อมูลทั้งหมด 3,218 คน..." 
+          style="width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-family: 'Prompt', sans-serif; outline: none;"
+        >
+      </div>
+      <div id="record-count" style="font-size: 11px; color: #64748b; font-weight: 500;">
+        กำลังโหลดข้อมูล...
+      </div>
+    </div>
+
+    <!-- ตารางแสดงผล -->
+    <div class="table-container" style="max-height: 420px; overflow-y: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>ชื่อ-สกุล</th>
+            <th>อายุ</th>
+            <th>ชุมชน</th>
+            <th>ระดับ AAS</th>
+            <th>ระดับการดูแล</th>
+            <th>เยี่ยมบ้านล่าสุด</th>
+            <th>วันที่นัดหมาย</th>
+          </tr>
+        </thead>
+        <tbody id="elderly-table-body">
+          <tr>
+            <td colspan="8" style="padding: 20px; text-align: center; color: #64748b;">
+              <i class="fa-solid fa-spinner fa-spin"></i> กำลังดึงข้อมูลจาก Google Sheets...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ปุ่มเปลี่ยนหน้า (Pagination) -->
+    <div style="padding: 10px 15px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+      <button id="btn-prev" style="padding: 4px 12px; font-size: 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; cursor: pointer;" disabled>
+        <i class="fa-solid fa-chevron-left"></i> ก่อนหน้า
+      </button>
+      <span id="page-info" style="font-size: 12px; font-weight: 500; color: #1e1b4b;">หน้า 1 / 1</span>
+      <button id="btn-next" style="padding: 4px 12px; font-size: 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; cursor: pointer;">
+        ถัดไป <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>     
+  </div>
+</div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="col">
+        <!-- Right Card 1 -->
+        <div class="card metric-card">
+          <div class="card-title" style="justify-content: center; gap: 8px;">
+            <i class="fa-solid fa-house-user"></i> การเยี่ยมบ้าน
+          </div>
+          <div class="metric-value">234 <span style="font-size:12px; font-weight:normal;">ราย/เดือน</span></div>
+          <div class="sub-metrics">
+            <div><strong style="color:#22c55e;">เสร็จสิ้น</strong><br>146 ราย</div>
+            <div><strong style="color:#f59e0b;">รอดำเนินการ</strong><br>88 ราย</div>
+          </div>
+        </div>
+
+        <!-- Right Card 2 -->
+        <div class="card metric-card">
+          <div class="card-title" style="justify-content: center; gap: 8px;">
+            <i class="fa-solid fa-users"></i> การเข้าร่วมชมรมผู้สูงอายุ
+          </div>
+          <div class="metric-value" style="color: var(--blue-accent);">284 <span style="font-size:12px; font-weight:normal;">ราย/เดือน</span></div>
+          <div style="font-size: 11px; color: var(--text-gray); margin-top: 5px;">
+            คิดเป็น <strong>8.82 %</strong> จากเป้าหมาย 3,218 คน
+          </div>
+        </div>
+
+       <!-- Right Card 3 -->
+        <div class="card metric-card alert-card">
+          <div class="alert-header">
+            <i class="fa-solid fa-bell fa-xl"></i>
+            <div style="text-align: left;">
+              <strong style="display:block;">สัญญาณเตือน (Alerts)</strong>
+            </div>
+          </div>
+          <div class="metric-value" style="color: var(--red-accent); margin-top: 5px;">
+            0 <span style="font-size:12px; font-weight:normal; color:#333;">ราย/เดือน</span>
+          </div>
+        </div>
+
+        <!-- Right Card 4 -->
+         <div class="card" style="overflow-x: hidden;">
+          <div class="card-title" style="font-size: 12px;">5 อันดับ ชุมชนที่ต้องเฝ้าระวัง</div>
+           <table class="mini-table">
+            <colgroup>
+              <col style="width:50%">
+              <col style="width:25%">
+              <col style="width:25%">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>ชุมชน</th>
+                <th>กลุ่มเสี่ยง</th>
+                <th>ร้อยละ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                 <td>ชุมชนตรีรัตน์ก้าวหน้า</td>
+                <td>31</td>
+                <td>13.25%</td>
+              </tr>
+              <tr>
+                <td>ชุมชนสุวรรณรัตน์ก้าวหน้า</td>
+                <td>21</td>
+                <td>8.97%</td>
+              </tr>
+              <tr>
+                <td>ชุมชนโกเมนก้าวหน้า</td>
+                <td>20</td>
+                <td>8.55%</td>
+              </tr>
+              <tr>
+                <td>ชุมชนนวรัตน์ก้าวหน้า</td>
+                <td>19</td>
+                <td>8.12%</td>
+              </tr>
+              <tr>
+                <td>ชุมชนมุกดารัตน์ก้าวหน้า</td>
+                <td>16</td>
+                <td>6.84%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ <!-- โหลด Chart.js CDN ก่อนเข้าสู่ Script การสร้างกราฟ -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const clockElement = document.getElementById("realtime-clock");
+      const refreshBtn = document.getElementById("refresh-btn");
+      const mapIframe = document.querySelector(".map-embed-container iframe");
+
+      // ประกาศตัวแปร URL สำหรับดึงข้อมูล CSV
+      const AAS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSwsTxTOKmZHSFoGmAmuL0b-LaqzXHnzZRFSgOIaq28hF-hwO7iP2fou-0Wvc47CuD68ZDd0eWffhQE/pub?gid=165151279&single=true&output=csv";
+      // URL สำหรับดึงข้อมูลตารางรายชื่อ 3,218 คนจาก Google Sheets
+      const ELDERLY_TABLE_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSwsTxTOKmZHSFoGmAmuL0b-LaqzXHnzZRFSgOIaq28hF-hwO7iP2fou-0Wvc47CuD68ZDd0eWffhQE/pub?gid=0&single=true&output=csv";
+      
+      let aasChartInstance = null;
+      let ageChartInstance = null;
+      let trendChartInstance = null;
+
+      let rawElderlyData = [];     // ข้อมูลทั้งหมด 3,218 รายการ
+      let filteredElderlyData = [];  // ข้อมูลที่ผ่านการกรองค้นหา
+      let currentPage = 1;
+      const rowsPerPage = 20;       // จำนวนแถวที่แสดงต่อ 1 หน้า
+
+      // 1. ฟังก์ชันอัปเดตเวลา Real-time
+      function updateClock() {
+        const now = new Date();
+        const thaiMonths = [
+          "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+          "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+        ];
+
+        const day = now.getDate();
+        const month = thaiMonths[now.getMonth()];
+        const year = now.getFullYear() + 543;
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+
+        if (clockElement) {
+          clockElement.textContent = `${day} ${month} ${year} ${hours}:${minutes}:${seconds} น.`;
+        }
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // ฟังก์ชันแปลง CSV
+      function parseCSVLines(text) {
+        const lines = [];
+        let row = [];
+        let entry = '';
+        let insideQuote = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const nextChar = text[i + 1];
+
+          if (char === '"') {
+            if (insideQuote && nextChar === '"') {
+              entry += '"';
+              i++;
+            } else {
+              insideQuote = !insideQuote;
+            }
+          } else if (char === ',' && !insideQuote) {
+            row.push(entry.trim());
+            entry = '';
+          } else if ((char === '\r' || char === '\n') && !insideQuote) {
+            if (char === '\r' && nextChar === '\n') i++;
+            row.push(entry.trim());
+            if (row.some(field => field !== '')) lines.push(row);
+            row = [];
+            entry = '';
+          } else {
+            entry += char;
+          }
+        }
+        if (entry || row.length) {
+          row.push(entry.trim());
+          if (row.some(field => field !== '')) lines.push(row);
+        }
+        return lines;
+      }
+
+      // ฟังก์ชันช่วยแปลงวันที่จากรูปแบบ DD/MM/YYYY (พ.ศ. หรือ ค.ศ.) เป็น Date Object
+      function parseThaiDate(dateStr) {
+        if (!dateStr || dateStr === '-' || dateStr.trim() === '') return null;
+        
+        const parts = dateStr.trim().split('/');
+        if (parts.length !== 3) return null;
+
+        let day = parseInt(parts[0], 10);
+        let month = parseInt(parts[1], 10) - 1; // เดือนใน JS เริ่มที่ 0
+        let year = parseInt(parts[2], 10);
+
+        if (year > 2400) {
+          year -= 543; // แปลงปี พ.ศ. เป็น ค.ศ.
+        }
+
+        const parsedDate = new Date(year, month, day);
+        return isNaN(parsedDate.getTime()) ? null : parsedDate;
+      }
+
+      // 2. โหลดข้อมูลตารางรายชื่อจาก Google Sheets
+      async function loadElderlyTableData() {
+        const tbody = document.getElementById("elderly-table-body");
+        const countLabel = document.getElementById("record-count");
+
+      try {
+          const response = await fetch(`${ELDERLY_TABLE_CSV_URL}&nocache=${new Date().getTime()}`);
+          if (!response.ok) throw new Error("ดึงข้อมูล CSV ไม่สำเร็จ");
+
+          const csvText = await response.text();
+          const rows = parseCSVLines(csvText);  
+
+          // ตัดหัวข้อแถวออก
+          rawElderlyData = rows.slice(1).filter(r => r.length > 1 && r[1] !== '');
+          filteredElderlyData = [...rawElderlyData];
+
+          currentPage = 1;
+          renderTable();
+
+          } catch (error) {
+          console.error("Error loading Table CSV:", error);
+          if (tbody) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="8" style="padding: 20px; text-align: center; color: #ef4444;">
+                  ⚠️ ไม่สามารถโหลดข้อมูลตารางได้ กรุณาตรวจสอบการตั้งค่า Google Sheets
+                </td>
+              </tr>
+            `;
+          }
+          if (countLabel) countLabel.textContent = "โหลดข้อมูลล้มเหลว";
+        }
+      }
+
+      // ฟังก์ชันเรนเดอร์ตารางและ Pagination
+      function renderTable() {
+        const tbody = document.getElementById("elderly-table-body");
+        const countLabel = document.getElementById("record-count");
+        const pageInfo = document.getElementById("page-info");
+        const btnPrev = document.getElementById("btn-prev");
+        const btnNext = document.getElementById("btn-next");
+
+        if (!tbody) return;
+
+        const totalRecords = filteredElderlyData.length;
+        const totalPages = Math.ceil(totalRecords / rowsPerPage) || 1;
+
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        const startIdx = (currentPage - 1) * rowsPerPage;
+        const pageData = filteredElderlyData.slice(startIdx, startIdx + rowsPerPage);
+
+        tbody.innerHTML = "";
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (pageData.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" style="padding: 20px; text-align: center; color: #64748b;">
+                ไม่พบข้อมูลที่ตรงกับการค้นหา
+              </td>
+            </tr>
+          `;
+        } else {
+          pageData.forEach((row, index) => {
+            const tr = document.createElement("tr");
+
+            const aasText = row[4] || '-';
+            let badgeStyle = "background:#B22222;"; // Bronze default
+            if (aasText.includes('Platinum')) badgeStyle = "background:#990099;";
+            else if (aasText.includes('Gold')) badgeStyle = "background:#eab106;";
+            else if (aasText.includes('Silver')) badgeStyle = "background:#a0a0a0;";
+
+            // --- กำหนดสีตามระดับการดูแล ---
+            const careText = row[5] || 'ต้องได้รับการดูแล';
+            let careBadgeStyle = "background:#ef4444;"; // แดง = ต้องได้รับการดูแล (default)
+            if (careText.includes('ช่วยเหลือตนเองได้')) {
+              careBadgeStyle = "background:#22c55e;"; // เขียว
+            } else if (careText.includes('เริ่มต้องการความช่วยเหลือ')) {
+              careBadgeStyle = "background:#f59e0b;"; // เหลือง/ส้ม
+            } else if (careText.includes('ต้องได้รับการดูแล')) {
+              careBadgeStyle = "background:#ef4444;"; // แดง
+            }
+
+            // --- ตรวจสอบวันที่นัดหมายเพื่อใส่สี ---
+            const appointmentStr = row[7] || '-';
+            const appDate = parseThaiDate(appointmentStr);
+            let appDateStyle = "";
+
+            if (appDate) {
+              const diffTime = appDate.getTime() - today.getTime();
+              const diffDays = Math.ceil(diffTime / (1000 * 3600 * 24));
+
+              if (diffDays < 0) {
+                // เลยวันนัดแล้ว -> สีแดง
+                appDateStyle = "color: #ef4444; font-weight: 700;";
+              } else if (diffDays <= 7) {
+                // ใกล้ถึงวันนัด (ภายใน 7 วัน) -> สีส้ม
+                appDateStyle = "color: #d97706; font-weight: 700; background: #fff7ed; border-radius: 4px; padding: 2px 6px;";
+              } else {
+                // ยังอยู่อีกไกล -> สีเขียว
+                appDateStyle = "color: #16a34a; font-weight: 500;";
+              }
+            }
+
+            tr.innerHTML = `
+              <td>${row[0] || (startIdx + index + 1)}</td>
+              <td style="text-align: left; font-weight: 500;">${row[1] || '-'}</td>
+              <td>${row[2] || '-'}</td>
+              <td style="text-align: left;">${row[3] || '-'}</td>
+              <td><span class="badge-bronze" style="${badgeStyle}">${aasText}</span></td>
+              <td><span class="badge-status" style="${careBadgeStyle}">${careText}</span></td>
+              <td>${row[6] || '-'}</td>
+              <td><span style="${appDateStyle}">${appointmentStr}</span></td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+        
+        if (countLabel) countLabel.textContent = `พบข้อมูลทั้งหมด ${totalRecords.toLocaleString()} คน`;
+        if (pageInfo) pageInfo.textContent = `หน้า ${currentPage} / ${totalPages}`;    
+        if (btnPrev) btnPrev.disabled = (currentPage === 1);
+        if (btnNext) btnNext.disabled = (currentPage === totalPages || totalPages === 0);
+     
+        // คำนวณจำนวนการนัดหมายรายเดือน ส่งไปที่การ์ด สัญญาณเตือน (Alerts)
+        calculateMonthlyAlerts();
+      }
+
+      // ฟังก์ชันคำนวณการ์ด สัญญาณเตือน (Alerts)
+      function calculateMonthlyAlerts() {
+        const alertCardValue = document.querySelector(".alert-card .metric-value");
+        if (!alertCardValue) return;
+
+        const now = new Date();
+        const currentMonth = now.getMonth();
+        const currentYear = now.getFullYear();
+
+        let monthlyAlertCount = 0;
+
+        rawElderlyData.forEach(row => {
+          const appointmentStr = row[7];
+          const appDate = parseThaiDate(appointmentStr);
+
+          if (appDate) {
+            if (appDate.getMonth() === currentMonth && appDate.getFullYear() === currentYear) {
+              monthlyAlertCount++;
+            }
+          }
+        });
+
+        alertCardValue.innerHTML = `${monthlyAlertCount.toLocaleString()} <span style="font-size:12px; font-weight:normal; color:#333;">ราย/เดือน</span>`;
+      }
+
+      // 3. โหลดข้อมูลกราฟ AAS Donut Chart (มี Fallback กันพลาด)
+      async function loadAASData() {
+        const canvas = document.getElementById("aasDonutChart");
+        if (!canvas) return;
+
+        const ctx = canvas.getContext("2d");
+        let labels = ["Platinum", "Gold", "Silver", "Bronze"];
+        let values = [762, 2013, 209, 234];
+
+        try {
+          const response = await fetch(`${AAS_CSV_URL}&nocache=${new Date().getTime()}`);
+          if (!response.ok) {
+          const csvText = await response.text();
+          const parsedRows = parseCSVLines(csvText);
+          const tempLabels = [];
+          const tempValues = [];
+
+          for (let i = 1; i < parsedRows.length; i++) {
+            const row = parsedRows[i];
+            if (row.length >= 2) {
+              const rawLabel = row[0];
+              const rawVal = row[1].replace(/,/g, '');
+              const num = parseFloat(rawVal);
+              if (rawLabel && !isNaN(num)) {
+                  tempLabels.push(rawLabel);
+                  tempValues.push(num);
+                }
+              }
+            }
+            if (tempLabels.length > 0) {
+              labels = tempLabels;
+              values = tempValues;
+            }
+          }
+        } catch (error) {
+          console.warn("ใช้ข้อมูลสำรอง AAS:", error);
+        }
+
+        if (aasChartInstance) aasChartInstance.destroy();
+
+        const defaultColors = ["#990099", "#eab106", "#D3D3D3", "#B22222"];
+
+        // --- เพิ่ม Plugin วาดข้อความตรงกลางกราฟ ---
+        const centerTextPlugin = {
+           id: 'centerText',
+           beforeDraw(chart) {
+           const { ctx } = chart;
+           const meta = chart.getDatasetMeta(0);
+         // ตรวจสอบว่ามีข้อมูลวงกลมถูกวาดขึ้นมาแล้วหรือยัง
+          if (!meta || !meta.data || !meta.data[0]) return;
+
+       // หาพิกัดจุดศูนย์กลางที่แท้จริงของ "ตัวกราฟวงกลม"
+          const centerX = meta.data[0].x;
+          const centerY = meta.data[0].y;  
+          ctx.save();
+
+      // คำนวณยอดรวมจากข้อมูลในกราฟ
+      const total = chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      // บรรทัดบน: คำว่า "รวม"
+      ctx.font = "normal 11px Prompt";
+      ctx.fillStyle = "#64748b";
+      ctx.fillText("รวม", centerX, centerY - 10);
+
+      // บรรทัดล่าง: "3,218 คน"
+      ctx.font = "bold 13px Prompt";
+      ctx.fillStyle = "#1e1b4b";
+      ctx.fillText(`${total.toLocaleString()} คน`, centerX, centerY + 8);
+      ctx.restore();
+    }
+  };
+  
+        aasChartInstance = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: labels,
+            datasets: [{
+              data: values,
+              backgroundColor: defaultColors.slice(0, labels.length),
+              borderWidth: 2,
+              borderColor: "#ffffff"
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "right",
+                labels: { font: { family: "Prompt", size: 10 }, 
+                boxWidth: 10,
+                // เพิ่มฟังก์ชันดึงค่าตัวเลขพร้อมใส่คำว่า "คน" ใน Legend
+                generateLabels: function(chart) {
+                  const data = chart.data;
+                  if (data.labels.length && data.datasets.length) {
+                   return data.labels.map((label, i) => {
+                    const value = data.datasets[0].data[i];
+                   return {
+                     text: `${label}: ${value.toLocaleString()} คน`,
+                     fillStyle: data.datasets[0].backgroundColor[i],
+                     strokeStyle: '#ffffff',
+                     lineWidth: 1,
+                     hidden: isNaN(data.datasets[0].data[i]) || chart.getDatasetMeta(0).data[i].hidden,
+                     index: i
+                    };
+                  });
+                }
+                return [];
+               }
+             }
+            }
+           },
+          cutout: "60%" // ปรับวงในให้กว้างขึ้นเล็กน้อยเพื่อให้ใส่ข้อความได้สวยงาม
+         },
+       plugins: [centerTextPlugin] // เรียกใช้งาน Plugin วาดข้อความตรงกลาง
+     });
+   }
+
+       // 4. โหลดข้อมูลกราฟช่วงอายุ Age Bar Chart
+      function loadAgeData() {
+        const canvas = document.getElementById("ageBarChart");
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        const ctx = canvas.getContext("2d");
+        if (ageChartInstance) ageChartInstance.destroy();
+
+        ageChartInstance = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ["60-69 ปี", "70-79 ปี", "80-89 ปี", "90 ปีขึ้นไป"],
+            datasets: [{
+              label: "จำนวน (คน)",
+              data: [1607, 1116, 393, 102],
+              backgroundColor: ["#009933", "#003399", "#FF9933", "#CC0000"],
+              borderRadius: 6,
+              borderSkipped: false
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    return `จำนวน: ${context.raw.toLocaleString()} คน`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { font: { family: "Prompt", size: 10 } },
+                grid: { color: "#f1f5f9" },
+                beginAtZero: true
+              },
+              y: {
+                ticks: { font: { family: "Prompt", size: 10 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+        // 5. โหลดข้อมูลกราฟสถิติแนวโน้ม (Trend Line Chart)
+       function loadTrendData() {
+        const canvas = document.getElementById("trendLineChart");
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        const ctx = canvas.getContext("2d");
+        if (trendChartInstance) trendChartInstance.destroy();
+
+        trendChartInstance = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: ["มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค.", "ม.ค.", "ก.พ."],
+            datasets: [
+              {
+                label: "Platinum",
+                data: [711, 739, 762, 788, 814, 839, 865, 890, 916],
+                borderColor: "#990099",
+                backgroundColor: "#990099",
+                borderWidth: 2,
+                tension: 0.2,
+                pointRadius: [3, 3, 5, 3, 3, 3, 3, 3, 3],
+                segment: {
+                  borderDash: ctx => (ctx.p0DataIndex >= 2 ? [5, 5] : undefined)
+                }
+              },
+              {
+                label: "Gold",
+                data: [2065, 2031, 2013, 1984, 1958, 1932, 1906, 1880, 1854],
+                borderColor: "#eab106",
+                backgroundColor: "#eab106",
+                borderWidth: 2,
+                tension: 0.2,
+                pointRadius: [3, 3, 5, 3, 3, 3, 3, 3, 3],
+                segment: {
+                  borderDash: ctx => (ctx.p0DataIndex >= 2 ? [5, 5] : undefined)
+                }
+              },
+              {
+                label: "Silver",
+                data: [197, 213, 209, 218, 224, 230, 236, 242, 248],
+                borderColor: "#a0a0a0",
+                backgroundColor: "#a0a0a0",
+                borderWidth: 2,
+                tension: 0.2,
+                pointRadius: [3, 3, 5, 3, 3, 3, 3, 3, 3],
+                segment: {
+                  borderDash: ctx => (ctx.p0DataIndex >= 2 ? [5, 5] : undefined)
+                }
+              },
+              {
+                label: "Bronze",
+                data: [245, 235, 234, 227, 221, 216, 210, 205, 199],
+                borderColor: "#B22222",
+                backgroundColor: "#B22222",
+                borderWidth: 2,
+                tension: 0.2,
+                pointRadius: [3, 3, 5, 3, 3, 3, 3, 3, 3],
+                segment: {
+                  borderDash: ctx => (ctx.p0DataIndex >= 2 ? [5, 5] : undefined)
+                }
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+              mode: "index",
+              intersect: false
+            },
+            plugins: {
+              legend: {
+                position: "top",
+                labels: {
+                  font: { family: "Prompt", size: 10 },
+                  boxWidth: 12,
+                  usePointStyle: true
+                }
+              },
+              tooltip: {
+                bodyFont: { family: "Prompt", size: 11 },
+                titleFont: { family: "Prompt", size: 12 },
+                callbacks: {
+                  title: function (context) {
+                    const index = context[0].dataIndex;
+                    const label = context[0].label;
+                    return index <= 2 ? `${label} (ข้อมูลจริง)` : `${label} (คาดการณ์)`;
+                  },
+                  label: function (context) {
+                    return ` ${context.dataset.label}: ${context.raw.toLocaleString()} คน`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { font: { family: "Prompt", size: 10 } },
+                grid: { color: "#f1f5f9" }
+              },
+              y: {
+                ticks: { font: { family: "Prompt", size: 10 } },
+                grid: { color: "#f1f5f9" },
+                beginAtZero: false
+              }
+            }
+          }
+        });
+      }
+
+    // 6. เรียกฟังก์ชันเรนเดอร์กราฟทั้งหมด
+      function renderAllCharts() {
+        loadAASData();
+        loadAgeData();
+        loadTrendData();
+      }
+
+    // เริ่มสร้างกราฟ
+      renderAllCharts();
+      loadElderlyTableData();
+
+      // 7. Event Listeners สำหรับการค้นหา และ ปุ่มเปลี่ยนหน้า
+      const searchInput = document.getElementById("search-input");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+
+      if (searchInput) {
+        searchInput.addEventListener("keyup", function () {
+          const keyword = searchInput.value.toLowerCase().trim();
+          filteredElderlyData = rawElderlyData.filter(row => {
+            return row.some(cell => cell.toLowerCase().includes(keyword));
+          });
+          currentPage = 1;
+          renderTable();
+        });
+      }
+
+      if (btnPrev) {
+        btnPrev.addEventListener("click", function () {
+          if (currentPage > 1) {
+            currentPage--;
+            renderTable();
+          }
+        });
+      }
+
+      if (btnNext) {
+        btnNext.addEventListener("click", function () {
+          const totalPages = Math.ceil(filteredElderlyData.length / rowsPerPage);
+          if (currentPage < totalPages) {
+            currentPage++;
+            renderTable();
+          }
+        });
+      }
+
+         // 8. ปุ่มกดรีเฟรช
+        if (refreshBtn) {
+         refreshBtn.addEventListener("click", function () {
+          const icon = refreshBtn.querySelector("i");
+          if (icon) icon.classList.add("spin");
+
+          if (mapIframe) {
+            const currentSrc = mapIframe.src;
+            mapIframe.src = "";
+            mapIframe.src = currentSrc;
+          }
+
+          renderAllCharts();
+          loadElderlyTableData();
+
+          setTimeout(() => {
+            if (icon) icon.classList.remove("spin");
+          }, 800);
+         });
+        }
+      });
+  </script>
+</body>
+
+</html>
